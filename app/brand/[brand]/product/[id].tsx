@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, TextInput } from "react-native";
 import { useLocalSearchParams, Link } from "expo-router";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { Screen } from "../../../../components/Screen";
@@ -9,7 +9,7 @@ import { Container, Eyebrow, Rule, Heading } from "../../../../components/ui";
 import { PlaceholderArt } from "../../../../components/PlaceholderArt";
 import { StoreAvailability } from "../../../../components/StoreAvailability";
 import { getBrand } from "../../../../data/brands";
-import { getProduct, productsForBrand } from "../../../../data/products";
+import { getProduct, productsForBrand, isSizeInStock, isProductInStock } from "../../../../data/products";
 import { formatMAD } from "../../../../lib/format";
 import { ProductGrid } from "../../../../components/ProductGrid";
 import { buildMetadata, productSeo } from "../../../../lib/seo";
@@ -42,6 +42,8 @@ export default function ProductDetail() {
   const [activeImage, setActiveImage] = useState(0);
   const [added, setAdded] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>("description");
+  const [notifyEmail, setNotifyEmail] = useState("");
+  const [notifyRequested, setNotifyRequested] = useState(false);
   const cart = useCart();
   const wishlist = useWishlist();
   const { showToast } = useToast();
@@ -68,6 +70,7 @@ export default function ProductDetail() {
     .filter((p) => p.id !== product.id)
     .slice(0, 4);
   const otherBrandPicks = crossBrandRelated(product, 4);
+  const inStock = isProductInStock(product);
 
   const galleryLabels = ["Face", "Détail", "Porté"];
 
@@ -220,50 +223,120 @@ export default function ProductDetail() {
             </View>
 
             {/* Sizes */}
-            <View className="gap-3">
-              <Text className="font-sans-medium text-[12px] uppercase tracking-wide text-ink">
-                Taille
-              </Text>
-              <View className="flex-row flex-wrap gap-2.5">
-                {product.sizes.map((size) => (
-                  <Pressable
-                    key={size}
-                    onPress={() => setSelectedSize(size)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: selectedSize === size }}
-                    className={`min-w-[46px] px-3 py-2.5 items-center border ${
-                      selectedSize === size ? "bg-ink border-ink" : "border-line"
-                    }`}
-                  >
-                    <Text
-                      className={`font-sans text-[12px] ${
-                        selectedSize === size ? "text-paper" : "text-ink"
-                      }`}
-                    >
-                      {size}
-                    </Text>
-                  </Pressable>
-                ))}
+            {inStock && (
+              <View className="gap-3">
+                <Text className="font-sans-medium text-[12px] uppercase tracking-wide text-ink">
+                  Taille
+                </Text>
+                <View className="flex-row flex-wrap gap-2.5">
+                  {product.sizes.map((size) => {
+                    const available = isSizeInStock(product.id, size);
+                    return (
+                      <Pressable
+                        key={size}
+                        onPress={() => available && setSelectedSize(size)}
+                        disabled={!available}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: selectedSize === size, disabled: !available }}
+                        accessibilityLabel={available ? size : `${size}, épuisé`}
+                        className={`min-w-[46px] px-3 py-2.5 items-center border ${
+                          selectedSize === size
+                            ? "bg-ink border-ink"
+                            : available
+                              ? "border-line"
+                              : "border-line bg-cream"
+                        }`}
+                      >
+                        <Text
+                          className={`font-sans text-[12px] ${
+                            selectedSize === size
+                              ? "text-paper"
+                              : available
+                                ? "text-ink"
+                                : "text-stone line-through"
+                          }`}
+                        >
+                          {size}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
               </View>
-            </View>
+            )}
 
-            {/* Add to bag */}
-            <Pressable
-              onPress={() => {
-                if (!selectedSize) return;
-                cart.addItem(product.id, product.colors[selectedColor].name, selectedSize);
-                setAdded(true);
-              }}
-              disabled={!selectedSize}
-              accessibilityRole="button"
-              className={`h-14 items-center justify-center ${
-                !selectedSize ? "bg-stonelight" : added ? "bg-forest" : "bg-ink"
-              }`}
-            >
-              <Text className="font-sans-medium text-[13px] uppercase tracking-wide text-paper">
-                {!selectedSize ? "Choisir une taille" : added ? "Ajouté au panier" : "Ajouter au panier"}
-              </Text>
-            </Pressable>
+            {/* Add to bag / out of stock */}
+            {inStock ? (
+              <Pressable
+                onPress={() => {
+                  if (!selectedSize) return;
+                  cart.addItem(product.id, product.colors[selectedColor].name, selectedSize);
+                  setAdded(true);
+                }}
+                disabled={!selectedSize}
+                accessibilityRole="button"
+                className={`h-14 items-center justify-center ${
+                  !selectedSize ? "bg-stonelight" : added ? "bg-forest" : "bg-ink"
+                }`}
+              >
+                <Text className="font-sans-medium text-[13px] uppercase tracking-wide text-paper">
+                  {!selectedSize ? "Choisir une taille" : added ? "Ajouté au panier" : "Ajouter au panier"}
+                </Text>
+              </Pressable>
+            ) : (
+              <View className="gap-4">
+                <View className="flex-row items-center gap-2">
+                  <View className="bg-stone px-2.5 py-1">
+                    <Text className="text-paper font-sans-medium text-[10px] uppercase tracking-wide">
+                      Épuisé
+                    </Text>
+                  </View>
+                  <Text className="font-sans text-[13px] text-stone">
+                    Ce produit n'est plus disponible pour le moment.
+                  </Text>
+                </View>
+                {notifyRequested ? (
+                  <View className="flex-row items-center gap-2 border border-line px-4 py-3.5">
+                    <Feather name="check" size={15} color="#3F5D45" />
+                    <Text className="font-sans text-[13px] text-ink">
+                      Vous serez prévenu(e) par e-mail dès son retour en stock.
+                    </Text>
+                  </View>
+                ) : (
+                  <View className="gap-2.5">
+                    <Text className="font-sans-medium text-[12px] uppercase tracking-wide text-ink">
+                      Être averti(e) du retour en stock
+                    </Text>
+                    <View className="flex-row gap-2.5">
+                      <TextInput
+                        value={notifyEmail}
+                        onChangeText={setNotifyEmail}
+                        placeholder="Votre e-mail"
+                        placeholderTextColor="#8A8378"
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        className="flex-1 border border-line px-3.5 font-sans text-[14px] text-ink"
+                        style={{ height: 48 }}
+                      />
+                      <Pressable
+                        onPress={() => {
+                          if (!notifyEmail.trim() || !notifyEmail.includes("@")) return;
+                          setNotifyRequested(true);
+                          showToast("Nous vous préviendrons dès son retour en stock");
+                        }}
+                        accessibilityRole="button"
+                        className="bg-ink items-center justify-center px-6"
+                        style={{ height: 48 }}
+                      >
+                        <Text className="font-sans-medium text-[12px] uppercase tracking-wide text-paper">
+                          M'avertir
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                )}
+              </View>
+            )}
 
             <StoreAvailability product={product} />
 

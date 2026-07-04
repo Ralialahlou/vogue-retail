@@ -148,7 +148,7 @@ function CheckoutFlow() {
     });
 
     cart.clear();
-    router.replace(`/compte/commandes/${order.id}`);
+    router.replace(`/commande-confirmee?order=${order.id}`);
   };
 
   return (

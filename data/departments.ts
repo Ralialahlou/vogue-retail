@@ -8,6 +8,7 @@ export interface DepartmentInfo {
 export const departments: DepartmentInfo[] = [
   { slug: "femme", label: "Femme" },
   { slug: "homme", label: "Homme" },
+  { slug: "enfants", label: "Enfants" },
 ];
 
 export function getDepartment(slug: string): DepartmentInfo | undefined {

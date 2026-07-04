@@ -76,70 +76,83 @@ export default function DepartmentCatalog() {
         <Heading level={1} className="font-display text-[36px] md:text-[48px] text-ink mt-3">
           {department.label}
         </Heading>
-        <Text className="font-sans text-[14px] text-stone text-center max-w-[480px] mt-3">
-          Women'secret, Cortefiel, Springfield et Pedro del Hierro réunies au même endroit.
-        </Text>
+        {allProducts.length > 0 && (
+          <Text className="font-sans text-[14px] text-stone text-center max-w-[480px] mt-3">
+            Women'secret, Cortefiel, Springfield et Pedro del Hierro réunies au même endroit.
+          </Text>
+        )}
       </Container>
 
-      <Container className="pb-10">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View className="flex-row gap-3">
-            {categories.map((cat) => {
-              const visual = categoryVisual(cat);
-              const active = filters.category === cat;
-              return (
-                <Pressable
-                  key={cat}
-                  onPress={() =>
-                    setFilters((f) => ({
-                      ...f,
-                      category: f.category === cat ? null : cat,
-                      subcategory: null,
-                    }))
-                  }
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  className={`items-center gap-2 px-5 py-4 border ${
-                    active ? "border-ink" : "border-line"
-                  }`}
-                  style={{ minWidth: 96 }}
-                >
-                  <View
-                    className="w-11 h-11 rounded-full items-center justify-center"
-                    style={{ backgroundColor: `${visual.accent}1F` }}
-                  >
-                    <MaterialCommunityIcons name={visual.icon} size={20} color={visual.accent} />
-                  </View>
-                  <Text
-                    className={`font-sans text-[12px] text-center ${active ? "text-ink" : "text-stone"}`}
-                  >
-                    {cat}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </ScrollView>
-      </Container>
-
-      <Rule />
-
-      <Container className="py-10">
-        <View className="flex-col md:flex-row gap-10 md:gap-14">
-          <FilterSidebar allProducts={allProducts} filters={filters} onChange={setFilters} />
-          <View className="flex-1">
-            {filtered.length > 0 ? (
-              <ProductGrid products={filtered} />
-            ) : (
-              <View className="py-16 items-center">
-                <Text className="font-sans text-[14px] text-stone">
-                  Aucun article ne correspond à ces filtres.
-                </Text>
+      {allProducts.length === 0 ? (
+        <Container className="py-24 items-center gap-3">
+          <Text className="font-display text-[24px] text-ink">Bientôt disponible</Text>
+          <Text className="font-sans text-[14px] text-stone text-center max-w-[420px]">
+            La collection {department.label} arrive prochainement sur Vogue Retail.
+          </Text>
+        </Container>
+      ) : (
+        <>
+          <Container className="pb-10">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View className="flex-row gap-3">
+                {categories.map((cat) => {
+                  const visual = categoryVisual(cat);
+                  const active = filters.category === cat;
+                  return (
+                    <Pressable
+                      key={cat}
+                      onPress={() =>
+                        setFilters((f) => ({
+                          ...f,
+                          category: f.category === cat ? null : cat,
+                          subcategory: null,
+                        }))
+                      }
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      className={`items-center gap-2 px-5 py-4 border ${
+                        active ? "border-ink" : "border-line"
+                      }`}
+                      style={{ minWidth: 96 }}
+                    >
+                      <View
+                        className="w-11 h-11 rounded-full items-center justify-center"
+                        style={{ backgroundColor: `${visual.accent}1F` }}
+                      >
+                        <MaterialCommunityIcons name={visual.icon} size={20} color={visual.accent} />
+                      </View>
+                      <Text
+                        className={`font-sans text-[12px] text-center ${active ? "text-ink" : "text-stone"}`}
+                      >
+                        {cat}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
               </View>
-            )}
-          </View>
-        </View>
-      </Container>
+            </ScrollView>
+          </Container>
+
+          <Rule />
+
+          <Container className="py-10">
+            <View className="flex-col md:flex-row gap-10 md:gap-14">
+              <FilterSidebar allProducts={allProducts} filters={filters} onChange={setFilters} />
+              <View className="flex-1">
+                {filtered.length > 0 ? (
+                  <ProductGrid products={filtered} />
+                ) : (
+                  <View className="py-16 items-center">
+                    <Text className="font-sans text-[14px] text-stone">
+                      Aucun article ne correspond à ces filtres.
+                    </Text>
+                  </View>
+                )}
+              </View>
+            </View>
+          </Container>
+        </>
+      )}
     </Screen>
   );
 }

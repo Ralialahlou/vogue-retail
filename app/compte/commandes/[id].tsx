@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { View, Text, Pressable, TextInput } from "react-native";
 import { Link, useLocalSearchParams } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import { Feather, Ionicons } from "@expo/vector-icons";
 import { Screen } from "../../../components/Screen";
 import { PageHead } from "../../../components/PageHead";
 import { Container, Eyebrow, Heading, Rule, PrimaryButton } from "../../../components/ui";
 import { AccountShell } from "../../../components/AccountShell";
 import { PlaceholderArt } from "../../../components/PlaceholderArt";
 import { useAccount } from "../../../context/AccountContext";
+import { useToast } from "../../../context/ToastContext";
 import { getProduct } from "../../../data/products";
 import { getBrand } from "../../../data/brands";
 import { formatMAD } from "../../../lib/format";
@@ -156,6 +157,7 @@ function OrderItemRow({
   item: (typeof order.items)[number];
 }) {
   const account = useAccount();
+  const { showToast } = useToast();
   const product = getProduct(item.productId);
   const brand = product ? getBrand(product.brand) : undefined;
   const [panel, setPanel] = useState<"review" | "return" | null>(null);
@@ -209,7 +211,12 @@ function OrderItemRow({
         <View className="bg-cream px-3 py-2.5 gap-1">
           <View className="flex-row gap-0.5">
             {[1, 2, 3, 4, 5].map((n) => (
-              <Feather key={n} name="star" size={12} color={n <= review.rating ? "#9C7A3C" : "#DEDACE"} />
+              <Ionicons
+                key={n}
+                name={n <= review.rating ? "star" : "star-outline"}
+                size={12}
+                color={n <= review.rating ? "#9C7A3C" : "#DEDACE"}
+              />
             ))}
           </View>
           <Text className="font-sans text-[12px] text-ink">{review.comment}</Text>
@@ -235,7 +242,11 @@ function OrderItemRow({
           <View className="flex-row gap-2">
             {[1, 2, 3, 4, 5].map((n) => (
               <Pressable key={n} onPress={() => setRating(n)} hitSlop={4}>
-                <Feather name="star" size={20} color={n <= rating ? "#9C7A3C" : "#DEDACE"} />
+                <Ionicons
+                  name={n <= rating ? "star" : "star-outline"}
+                  size={20}
+                  color={n <= rating ? "#9C7A3C" : "#DEDACE"}
+                />
               </Pressable>
             ))}
           </View>
@@ -254,6 +265,8 @@ function OrderItemRow({
             onPress={() => {
               account.addReview(order.id, item.productId, { rating, comment });
               setPanel(null);
+              setComment("");
+              showToast("Merci pour votre avis !");
             }}
           />
         </View>
@@ -299,6 +312,8 @@ function OrderItemRow({
             onPress={() => {
               account.requestReturn(order.id, item.productId, { reason, comment });
               setPanel(null);
+              setComment("");
+              showToast("Votre demande de retour a été envoyée");
             }}
           />
         </View>

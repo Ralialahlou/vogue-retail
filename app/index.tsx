@@ -6,6 +6,9 @@ import { PageHead } from "../components/PageHead";
 import { JsonLd } from "../components/JsonLd";
 import { Container, Eyebrow, Rule, Heading } from "../components/ui";
 import { BrandRail } from "../components/BrandRail";
+import { BrandEditorial } from "../components/BrandEditorial";
+import { CategoryEditorial } from "../components/CategoryEditorial";
+import { NewsletterForm } from "../components/NewsletterForm";
 import { HeroCarousel } from "../components/HeroCarousel";
 import { CustomerServiceStrip } from "../components/CustomerServiceStrip";
 import { ProductGrid } from "../components/ProductGrid";
@@ -57,6 +60,14 @@ export default function Home() {
         </View>
       </Container>
 
+      <Container className="pb-16 md:pb-24">
+        <Eyebrow>Shop by category</Eyebrow>
+        <Heading level={2} className="font-display text-[26px] md:text-[32px] text-ink mt-2 mb-8">
+          Trouvez votre pièce
+        </Heading>
+        <CategoryEditorial />
+      </Container>
+
       <BrandRail />
 
       <Container className="pt-16 md:pt-24 pb-8">
@@ -98,6 +109,28 @@ export default function Home() {
         </View>
         <ProductGrid products={bestsellingProducts} />
       </Container>
+
+      <Container className="pt-16 md:pt-24 pb-20 md:pb-24">
+        <Eyebrow>Nos maisons</Eyebrow>
+        <Heading level={2} className="font-display text-[26px] md:text-[32px] text-ink mt-2 mb-12">
+          Quatre écritures de mode
+        </Heading>
+        <BrandEditorial />
+      </Container>
+
+      <View className="bg-cream border-y border-line">
+        <Container className="py-16 items-center">
+          <Eyebrow>Newsletter</Eyebrow>
+          <Heading level={2} className="font-display text-[26px] md:text-[32px] text-ink mt-2 mb-3 text-center">
+            Restez informé(e) de nos nouveautés
+          </Heading>
+          <Text className="font-sans text-[14px] text-stone text-center max-w-[440px] mb-7">
+            Nouveautés, ventes privées et offres exclusives des quatre maisons Vogue Retail,
+            directement dans votre boîte mail.
+          </Text>
+          <NewsletterForm className="w-full max-w-[440px]" />
+        </Container>
+      </View>
 
       <View className="mt-16">
         <CustomerServiceStrip />

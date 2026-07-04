@@ -7,11 +7,13 @@ export interface ColorOption {
   hex: string;
 }
 
-export type Department = "femme" | "homme";
+export type Department = "femme" | "homme" | "enfants";
 
 export interface Product {
   id: string;
   brand: BrandSlug;
+  /** Sub-brand slug, e.g. Women'secret's "hi-bye" or "dash-and-stars" — see Brand.subBrands. */
+  subBrand?: string;
   name: string;
   category: string;
   subcategory?: string;
@@ -33,6 +35,7 @@ export const products: Product[] = [
   {
     id: "ws-01",
     brand: "womens-secret",
+    subBrand: "womens-secret",
     name: "Soutien-gorge balconnet Douceur",
     category: "Lingerie",
     subcategory: "Soutiens-gorge",
@@ -59,6 +62,7 @@ export const products: Product[] = [
   {
     id: "ws-02",
     brand: "womens-secret",
+    subBrand: "dash-and-stars",
     name: "Ensemble pyjama Satin Nuit",
     category: "Nuit",
     subcategory: "Pyjamas",
@@ -83,6 +87,7 @@ export const products: Product[] = [
   {
     id: "ws-03",
     brand: "womens-secret",
+    subBrand: "hi-bye",
     name: "Bikini triangle Riviera",
     category: "Bain",
     department: "femme",
@@ -106,6 +111,7 @@ export const products: Product[] = [
   {
     id: "ws-04",
     brand: "womens-secret",
+    subBrand: "dash-and-stars",
     name: "Robe de chambre Cocooning",
     category: "Homewear",
     department: "femme",
@@ -122,6 +128,7 @@ export const products: Product[] = [
   {
     id: "ws-05",
     brand: "womens-secret",
+    subBrand: "womens-secret",
     name: "Culotte coton Essentiel (lot de 3)",
     category: "Lingerie",
     subcategory: "Culottes",
@@ -139,6 +146,7 @@ export const products: Product[] = [
   {
     id: "ws-06",
     brand: "womens-secret",
+    subBrand: "dash-and-stars",
     name: "Nuisette dentelle Lune",
     category: "Nuit",
     subcategory: "Nuisettes",
@@ -481,6 +489,21 @@ export function productsForDepartment(department: Department): Product[] {
 
 export function categoriesForDepartment(department: Department): string[] {
   return Array.from(new Set(productsForDepartment(department).map((p) => p.category)));
+}
+
+// No live inventory feed exists in this demo, so stock is derived: a couple of
+// products are deliberately marked fully sold out to exercise the "notify me"
+// flow, and remaining products get a stable per-size stock signal from a hash
+// of their id so the same size is always in/out of stock on repeat visits.
+const FULLY_SOLD_OUT = new Set(["cf-02", "pdh-04"]);
+
+export function isSizeInStock(productId: string, size: string): boolean {
+  if (FULLY_SOLD_OUT.has(productId)) return false;
+  return hashString(`${productId}-${size}`) % 6 !== 0;
+}
+
+export function isProductInStock(product: Product): boolean {
+  return product.sizes.some((size) => isSizeInStock(product.id, size));
 }
 
 export interface StoreAvailability {

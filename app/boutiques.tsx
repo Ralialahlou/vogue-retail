@@ -1,11 +1,12 @@
-import { View, Text } from "react-native";
+import { useMemo, useState } from "react";
+import { View, Text, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Screen } from "../components/Screen";
 import { PageHead } from "../components/PageHead";
 import { JsonLd } from "../components/JsonLd";
 import { Container, Eyebrow, Rule, Heading } from "../components/ui";
 import { stores, Store } from "../data/stores";
-import { getBrand } from "../data/brands";
+import { getBrand, brands, BrandSlug } from "../data/brands";
 import { buildMetadata } from "../lib/seo";
 import { storeListSchema, breadcrumbSchema } from "../lib/schema";
 
@@ -22,7 +23,14 @@ export function generateMetadata() {
 }
 
 export default function Boutiques() {
-  const cities = Array.from(new Set(stores.map((s) => s.city)));
+  const [selectedBrand, setSelectedBrand] = useState<BrandSlug | null>(null);
+
+  const filteredStores = useMemo(
+    () => (selectedBrand ? stores.filter((s) => s.brands.includes(selectedBrand)) : stores),
+    [selectedBrand]
+  );
+
+  const cities = Array.from(new Set(filteredStores.map((s) => s.city)));
   const casablanca = cities.filter((c) => c === "Casablanca");
   const otherCities = cities.filter((c) => c !== "Casablanca").sort();
   const orderedCities = [...casablanca, ...otherCities];
@@ -48,31 +56,83 @@ export default function Boutiques() {
           Nos boutiques partout au Maroc
         </Heading>
         <Text className="font-sans text-[14px] leading-6 text-stone mt-5 max-w-[520px]">
-          {stores.length} boutiques réparties dans {cities.length} villes. La disponibilité
-          des articles est mise à jour chaque jour, boutique par boutique — particulièrement
-          utile pour nos points de vente hors Casablanca.
+          {filteredStores.length} boutique{filteredStores.length > 1 ? "s" : ""} réparties dans{" "}
+          {cities.length} ville{cities.length > 1 ? "s" : ""}. La disponibilité des articles est
+          mise à jour chaque jour, boutique par boutique — particulièrement utile pour nos points
+          de vente hors Casablanca.
         </Text>
+      </Container>
+
+      <Container className="pb-10">
+        <Text className="font-sans-medium text-[11px] uppercase tracking-widest2 text-stone mb-3">
+          Filtrer par marque
+        </Text>
+        <View className="flex-row flex-wrap gap-2.5">
+          <Pressable
+            onPress={() => setSelectedBrand(null)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selectedBrand === null }}
+            className={`px-4 py-2 border ${selectedBrand === null ? "bg-ink border-ink" : "border-line"}`}
+          >
+            <Text
+              className={`font-sans-medium text-[12px] uppercase tracking-wide ${
+                selectedBrand === null ? "text-paper" : "text-ink"
+              }`}
+            >
+              Toutes les marques
+            </Text>
+          </Pressable>
+          {brands.map((b) => {
+            const active = selectedBrand === b.slug;
+            return (
+              <Pressable
+                key={b.slug}
+                onPress={() => setSelectedBrand(active ? null : b.slug)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: active }}
+                className="px-4 py-2 border"
+                style={{ borderColor: active ? b.accent : "#DEDACE", backgroundColor: active ? b.accent : "transparent" }}
+              >
+                <Text
+                  className={`font-sans-medium text-[12px] uppercase tracking-wide ${
+                    active ? "text-paper" : "text-ink"
+                  }`}
+                >
+                  {b.shortName}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </Container>
 
       <Rule />
 
       <Container className="py-14 gap-14">
-        {orderedCities.map((city) => (
-          <View key={city} className="gap-6">
-            <Heading level={2} className="font-display text-[22px] text-ink">
-              {city}
-            </Heading>
-            <View className="flex-row flex-wrap -mx-3">
-              {stores
-                .filter((s) => s.city === city)
-                .map((store) => (
-                  <View key={store.id} className="w-full md:w-1/2 lg:w-1/3 px-3 mb-6">
-                    <StoreCard store={store} />
-                  </View>
-                ))}
+        {orderedCities.length > 0 ? (
+          orderedCities.map((city) => (
+            <View key={city} className="gap-6">
+              <Heading level={2} className="font-display text-[22px] text-ink">
+                {city}
+              </Heading>
+              <View className="flex-row flex-wrap -mx-3">
+                {filteredStores
+                  .filter((s) => s.city === city)
+                  .map((store) => (
+                    <View key={store.id} className="w-full md:w-1/2 lg:w-1/3 px-3 mb-6">
+                      <StoreCard store={store} />
+                    </View>
+                  ))}
+              </View>
             </View>
+          ))
+        ) : (
+          <View className="py-16 items-center">
+            <Text className="font-sans text-[14px] text-stone">
+              Aucune boutique ne propose cette marque pour le moment.
+            </Text>
           </View>
-        ))}
+        )}
       </Container>
     </Screen>
   );

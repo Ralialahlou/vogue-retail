@@ -4,6 +4,12 @@ export type BrandSlug =
   | "springfield"
   | "pedro-del-hierro";
 
+export interface SubBrand {
+  slug: string;
+  name: string;
+  logo: any;
+}
+
 export interface Brand {
   slug: BrandSlug;
   name: string;
@@ -15,6 +21,8 @@ export interface Brand {
   categories: string[];
   /** Signature accent color used for brand-page trims, badges and the brand rail. */
   accent: string;
+  /** House sub-labels sold under this brand, each with its own logo (e.g. Women'secret's Hi&Bye, Dash and Stars). */
+  subBrands?: SubBrand[];
 }
 
 export const brands: Brand[] = [
@@ -30,6 +38,23 @@ export const brands: Brand[] = [
     logo: require("../assets/brands/womens-secret.webp"),
     categories: ["Lingerie", "Nuit", "Bain", "Homewear"],
     accent: "#B9636F",
+    subBrands: [
+      {
+        slug: "womens-secret",
+        name: "Women'secret",
+        logo: require("../assets/brands/sub-brands/womens-secret.webp"),
+      },
+      {
+        slug: "hi-bye",
+        name: "Hi&Bye",
+        logo: require("../assets/brands/sub-brands/hi-bye.webp"),
+      },
+      {
+        slug: "dash-and-stars",
+        name: "Dash and Stars",
+        logo: require("../assets/brands/sub-brands/dash-and-stars.webp"),
+      },
+    ],
   },
   {
     slug: "cortefiel",

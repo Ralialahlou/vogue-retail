@@ -24,6 +24,7 @@ import { AccountProvider } from "../context/AccountContext";
 import { ToastProvider } from "../context/ToastContext";
 import { CartDrawer } from "../components/CartDrawer";
 import { Toast } from "../components/Toast";
+import { NewsletterPopup } from "../components/NewsletterPopup";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -64,6 +65,7 @@ export default function RootLayout() {
               <Stack screenOptions={{ headerShown: false }} />
               <CartDrawer />
               <Toast />
+              <NewsletterPopup />
             </ToastProvider>
           </CartProvider>
         </WishlistProvider>
