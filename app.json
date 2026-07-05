@@ -11,7 +11,8 @@
     "primaryColor": "#14110F",
     "newArchEnabled": true,
     "experiments": {
-      "typedRoutes": true
+      "typedRoutes": true,
+      "baseUrl": "/vogue-retail"
     },
     "ios": {
       "supportsTablet": true,

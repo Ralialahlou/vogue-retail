@@ -18,6 +18,7 @@ import { useCart } from "../../../../context/CartContext";
 import { useWishlist } from "../../../../context/WishlistContext";
 import { crossBrandRelated } from "../../../../lib/related";
 import { useToast } from "../../../../context/ToastContext";
+import { getProductImages } from "../../../../lib/editorialImages";
 
 export function generateStaticParams({ params }: { params?: { brand?: string } }) {
   const brand = getBrand(params?.brand ?? "");
@@ -73,6 +74,7 @@ export default function ProductDetail() {
   const inStock = isProductInStock(product);
 
   const galleryLabels = ["Face", "Détail", "Porté"];
+  const realImages = getProductImages(product.id);
 
   return (
     <Screen>
@@ -109,6 +111,7 @@ export default function ProductDetail() {
                 category={product.category}
                 tone={product.tone}
                 caption={galleryLabels[activeImage]}
+                image={realImages?.[activeImage] ?? realImages?.[0]}
                 className="flex-1"
               />
             </View>
@@ -123,7 +126,13 @@ export default function ProductDetail() {
                   accessibilityRole="button"
                   accessibilityLabel={`Voir la photo : ${label}`}
                 >
-                  <PlaceholderArt category={product.category} tone={product.tone} caption={label} className="flex-1" />
+                  <PlaceholderArt
+                    category={product.category}
+                    tone={product.tone}
+                    caption={label}
+                    image={realImages?.[i] ?? realImages?.[0]}
+                    className="flex-1"
+                  />
                 </Pressable>
               ))}
             </View>

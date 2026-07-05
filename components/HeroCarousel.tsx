@@ -17,20 +17,20 @@ interface Slide {
   title: string;
   cta: string;
   href: Href;
-  tones: [string, string];
+  tones: [string, string, string];
   icon: keyof typeof MaterialCommunityIcons.glyphMap;
 }
 
-// Warmer, richer duotones than the small product-placeholder tones — meant to
-// read as an editorial photograph at full-bleed banner scale rather than a
-// flat swatch, in the spirit of ASOS/Revolve/Net-a-Porter hero banners.
+// Graduated, painterly backdrops (light → accent → deep) rather than a flat
+// duotone — the way an editorial shoot lights a paper backdrop — in the
+// spirit of ASOS/Revolve/Net-a-Porter hero banners.
 const SLIDES: Slide[] = [
   {
     eyebrow: "Nouveau shipment",
     title: "La collection du moment",
     cta: "Découvrir les nouveautés",
     href: "/nouveautes",
-    tones: ["#D9C7AE", "#9C7A3C"],
+    tones: ["#E6D5B8", "#9C7A3C", "#5F4924"],
     icon: "star-four-points-outline",
   },
   {
@@ -38,7 +38,7 @@ const SLIDES: Slide[] = [
     title: "Nos meilleures ventes",
     cta: "Voir les meilleures ventes",
     href: "/meilleures-ventes",
-    tones: ["#C9B7B0", "#8C4A3B"],
+    tones: ["#D9C2B8", "#8C4A3B", "#4E241A"],
     icon: "fire",
   },
   {
@@ -46,7 +46,7 @@ const SLIDES: Slide[] = [
     title: "Femme",
     cta: "Découvrir la collection Femme",
     href: "/departement/femme",
-    tones: ["#D6C9C6", "#6E2A34"],
+    tones: ["#E2D0CD", "#6E2A34", "#430F17"],
     icon: "human-female",
   },
   {
@@ -54,7 +54,7 @@ const SLIDES: Slide[] = [
     title: "Homme",
     cta: "Découvrir la collection Homme",
     href: "/departement/homme",
-    tones: ["#C6CAC2", "#3F5D45"],
+    tones: ["#D2D6C9", "#3F5D45", "#223428"],
     icon: "tie",
   },
 ];
@@ -65,13 +65,14 @@ function SlideBackground({
   tones,
   icon,
 }: {
-  tones: [string, string];
+  tones: [string, string, string];
   icon: keyof typeof MaterialCommunityIcons.glyphMap;
 }) {
   return (
     <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
       <LinearGradient
         colors={tones}
+        locations={[0, 0.55, 1]}
         start={{ x: 0.15, y: 0 }}
         end={{ x: 0.9, y: 1 }}
         style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}

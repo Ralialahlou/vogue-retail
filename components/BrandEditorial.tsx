@@ -3,19 +3,46 @@ import { Link } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { PlaceholderArt } from "./PlaceholderArt";
 import { brands } from "../data/brands";
+import { BRAND_EDITORIAL_IMAGES } from "../lib/editorialImages";
 
 export function BrandEditorial() {
   return (
     <View className="gap-16 md:gap-24">
       {brands.map((brand, i) => {
         const reverse = i % 2 === 1;
+        const images = BRAND_EDITORIAL_IMAGES[brand.slug];
         return (
           <View
             key={brand.slug}
-            className={`flex-col ${reverse ? "md:flex-row-reverse" : "md:flex-row"} items-stretch gap-8 md:gap-14`}
+            className={`flex-col ${reverse ? "md:flex-row-reverse" : "md:flex-row"} items-start gap-8 md:gap-14`}
           >
-            <View className="w-full md:w-1/2 aspect-[4/3] bg-cream">
-              <PlaceholderArt category={brand.categories[0]} tone={i} className="flex-1" />
+            <View className="w-full md:w-1/2 aspect-[3/4] bg-cream" style={{ overflow: "visible" }}>
+              <PlaceholderArt
+                category={brand.categories[0]}
+                tone={i}
+                image={images?.main}
+                className="flex-1"
+              />
+              {(images?.inset || brand.categories[1]) && (
+                <View
+                  className="bg-paper"
+                  style={{
+                    position: "absolute",
+                    [reverse ? "left" : "right"]: -24,
+                    bottom: -28,
+                    width: "42%",
+                    aspectRatio: 3 / 4,
+                    padding: 6,
+                  }}
+                >
+                  <PlaceholderArt
+                    category={brand.categories[1] ?? brand.categories[0]}
+                    tone={i + 2}
+                    image={images?.inset}
+                    className="flex-1"
+                  />
+                </View>
+              )}
             </View>
             <View className="w-full md:w-1/2 justify-center gap-4 py-2">
               <Text

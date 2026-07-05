@@ -8,6 +8,7 @@ import { Container, Eyebrow, Rule, Heading } from "../components/ui";
 import { BrandRail } from "../components/BrandRail";
 import { BrandEditorial } from "../components/BrandEditorial";
 import { CategoryEditorial } from "../components/CategoryEditorial";
+import { EditorialLookbook } from "../components/EditorialLookbook";
 import { NewsletterForm } from "../components/NewsletterForm";
 import { HeroCarousel } from "../components/HeroCarousel";
 import { CustomerServiceStrip } from "../components/CustomerServiceStrip";
@@ -60,7 +61,9 @@ export default function Home() {
         </View>
       </Container>
 
-      <Container className="pb-16 md:pb-24">
+      <EditorialLookbook />
+
+      <Container className="pt-16 md:pt-24 pb-16 md:pb-24">
         <Eyebrow>Shop by category</Eyebrow>
         <Heading level={2} className="font-display text-[26px] md:text-[32px] text-ink mt-2 mb-8">
           Trouvez votre pièce
